@@ -128,7 +128,7 @@ export function AppShell() {
                 { id: 'backups', label: 'Respaldos' },
               ]}
             />
-            {adminSub === 'finance' && <DashboardView rate={rates.bcv} />}
+            {adminSub === 'finance' && <DashboardView rate={rates.bcv ?? 0} />}
             {adminSub === 'audit' && <AuditView />}
             {adminSub === 'backups' && <SettingsView />}
           </div>

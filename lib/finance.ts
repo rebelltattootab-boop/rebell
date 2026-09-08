@@ -125,3 +125,33 @@ export function expectedCash(sales: Sale[], start: number, end: number): CashCou
 export function totalExpenses(expenses: Expense[]): number {
   return expenses.reduce((s, e) => s + (Number(e.amountUsd) || 0), 0)
 }
+
+// USD-equivalent money actually collected during a period. Credit balances are
+// never included: only checkout payments and later abonos count as cash flow.
+export function totalCollectedUsd(sales: Sale[], start: number, end: number): number {
+  return sales.reduce((total, sale) => {
+    if (!isActive(sale)) return total
+
+    let collected = 0
+    if (sale.createdAt >= start && sale.createdAt <= end) {
+      if (sale.payments) {
+        for (const key of Object.keys(sale.payments) as PaymentKey[]) {
+          const amount = Number(sale.payments[key]) || 0
+          collected += BS_PAYMENT_KEYS.includes(key) ? amount / sale.rate : amount
+        }
+      } else if (!sale.credit) {
+        collected += Number(sale.totalUsd) || 0
+      }
+    }
+
+    for (const abono of sale.abonos ?? []) {
+      if (abono.at >= start && abono.at <= end) {
+        collected += BS_PAYMENT_KEYS.includes(abono.method)
+          ? (Number(abono.amount) || 0) / sale.rate
+          : Number(abono.amount) || 0
+      }
+    }
+
+    return total + collected
+  }, 0)
+}
