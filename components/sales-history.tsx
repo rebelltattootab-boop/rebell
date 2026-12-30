@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ChevronDown, User } from 'lucide-react'
 import { useSession } from '@/context/session-context'
 import { bs, saleDate, usd } from '@/lib/format'
-import { balanceUsd, paidUsd } from '@/lib/finance'
+import { balanceUsd, paidUsd, saleRateUsed, saleVesLocked } from '@/lib/finance'
 import type { Sale } from '@/lib/types'
 import { VoidSaleModal } from './void-sale-modal'
 
@@ -94,7 +94,7 @@ export function SalesHistory({
                       {usd(s.totalUsd)}
                     </div>
                     <div className="text-xs text-muted-foreground tabular-nums">
-                      {bs(s.totalBs)}
+                      {bs(saleVesLocked(s))}
                     </div>
                   </div>
                   <ChevronDown
@@ -124,6 +124,24 @@ export function SalesHistory({
                       </li>
                     ))}
                   </ul>
+
+                  {/* Locked Bs snapshot captured at sale time */}
+                  <div className="mt-3 flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-xs">
+                    <span className="text-muted-foreground">
+                      Tasa aplicada{s.rateSource ? ` (${s.rateSource})` : ''}
+                    </span>
+                    <span className="font-medium tabular-nums">
+                      {bs(saleRateUsed(s))}/$
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-xs">
+                    <span className="text-muted-foreground">
+                      Total en Bs (tasa fijada)
+                    </span>
+                    <span className="font-medium tabular-nums">
+                      {bs(saleVesLocked(s))}
+                    </span>
+                  </div>
 
                   {/* Customer */}
                   {s.customerName && (

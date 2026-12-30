@@ -22,10 +22,11 @@ export function buildReceiptText(params: {
   payments: SalePayments
   customerName?: string
   cashier: string
+  totalVesLocked?: number
 }): string {
   const { items, totalUsd, rate, rateSource, payments, customerName, cashier } =
     params
-  const totalBs = totalUsd * rate
+  const totalBs = params.totalVesLocked ?? totalUsd * rate
   const date = new Intl.DateTimeFormat('es-VE', {
     day: '2-digit',
     month: '2-digit',

@@ -104,7 +104,7 @@ export function AbonoModal({
             </div>
             {isBs && rate && amountUsd > 0 && (
               <p className="mt-1.5 text-sm text-muted-foreground tabular-nums">
-                ≈ {bs(amountUsd * rate)}
+                ≈ {bs(amountUsd * rate)} · referencia a tasa actual
               </p>
             )}
             {amountUsd > balance + 0.009 && (

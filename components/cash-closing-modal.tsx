@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { Loader2, X } from 'lucide-react'
 import { useSession } from '@/context/session-context'
 import { recordCashClosing } from '@/lib/store'
-import { expectedCash, rangeStart } from '@/lib/finance'
+import { expectedCash, rangeStart, saleVesLocked } from '@/lib/finance'
 import { bs, usd } from '@/lib/format'
 import type { CashCount, Sale } from '@/lib/types'
 
@@ -44,6 +44,18 @@ export function CashClosingModal({
 
   const expected = useMemo(
     () => expectedCash(sales, start, end),
+    [sales, start, end],
+  )
+
+  // Today's sales valued with each sale's own frozen Bs amount, not today's BCV.
+  const lockedSalesBs = useMemo(
+    () =>
+      sales
+        .filter(
+          (s) =>
+            s.status !== 'void' && s.createdAt >= start && s.createdAt <= end,
+        )
+        .reduce((sum, s) => sum + saleVesLocked(s), 0),
     [sales, start, end],
   )
 
@@ -112,6 +124,15 @@ export function CashClosingModal({
             Declara el conteo físico de cada método. El sistema lo compara con lo
             esperado según las ventas del día.
           </p>
+
+          <div className="flex items-center justify-between rounded-xl bg-secondary/40 px-4 py-2.5 text-xs">
+            <span className="text-muted-foreground">
+              Ventas de hoy en Bs (tasa fijada por venta)
+            </span>
+            <span className="font-medium tabular-nums">
+              {bs(lockedSalesBs)}
+            </span>
+          </div>
 
           {FIELDS.map((f) => {
             const exp = expected[f.key]

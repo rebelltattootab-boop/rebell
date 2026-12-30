@@ -109,6 +109,10 @@ export type Sale = {
   totalUsd: number
   totalBs: number
   rate: number // rate used for Bs conversion
+  // Immutable snapshot captured once when the sale is registered. Never
+  // recomputed on read: later BCV movements must not change a closed sale's Bs.
+  exchangeRateUsed?: number // rate actually applied (BCV default, Binance if selected)
+  totalVesLocked?: number // exact Bs of this sale at the moment it closed
   rateSource?: RateSource
   payments?: SalePayments
   customerId?: string

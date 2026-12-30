@@ -175,6 +175,10 @@ export async function registerSale(params: {
     params
   const totalUsd = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0)
   const totalBs = totalUsd * rate
+  // Immutable snapshot: the Bs amount of this sale is fixed here and never
+  // recalculated later, so later BCV changes cannot alter a closed sale.
+  const exchangeRateUsed = rate
+  const totalVesLocked = totalBs
   // For credit sales, amountPaid is the down payment; cash sales are paid in full.
   const amountPaid = credit
     ? Math.min(totalUsd, Math.max(0, Number(params.amountPaid) || 0))
@@ -208,6 +212,8 @@ export async function registerSale(params: {
       type,
       totalUsd,
       totalBs,
+      totalVesLocked,
+      exchangeRateUsed,
       rate,
       createdAt: Date.now(),
       createdBy: user,
@@ -220,7 +226,13 @@ export async function registerSale(params: {
     tx.set(saleRef, saleDoc)
   })
 
-  return { totalUsd, totalBs, balanceUsd: totalUsd - amountPaid }
+  return {
+    totalUsd,
+    totalBs,
+    totalVesLocked,
+    exchangeRateUsed,
+    balanceUsd: totalUsd - amountPaid,
+  }
 }
 
 // Records a partial payment (abono) against a credit sale, advancing amountPaid.

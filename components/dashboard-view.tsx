@@ -3,11 +3,12 @@
 import { useState } from 'react'
 import { Wallet, TrendingUp, TrendingDown, DollarSign, Package, ArrowUpRight, ArrowDownLeft, Banknote, CreditCard } from 'lucide-react'
 
-export function DashboardView() {
+export function DashboardView({ rate }: { rate: number | null }) {
   const [period, setPeriod] = useState<'today' | 'week' | 'month' | 'all'>('today')
 
-  const rateBCV = 794.99
-  const rateBinance = 931.50
+  // Live BCV rate passed from the shell. Bs equivalents shown here are a
+  // current-rate reference, never a recalculation of closed sales.
+  const rateBCV = rate ?? 794.99
 
   // Saldos disponibles en caja
   const cashUSD = 145.00
@@ -24,7 +25,9 @@ export function DashboardView() {
       {/* Título de la sección */}
       <div className="flex flex-col gap-0.5">
         <h2 className="text-base font-bold text-foreground">Panel financiero</h2>
-        <p className="text-xs text-muted-foreground font-mono">Tasa BCV: Bs {rateBCV.toFixed(2)} / $</p>
+        <p className="text-xs text-muted-foreground font-mono">
+          Tasa BCV: Bs {rateBCV.toFixed(2)} / $ · referencia actual
+        </p>
       </div>
 
       {/* Selector de período */}
@@ -71,6 +74,7 @@ export function DashboardView() {
           </span>
           <span className="text-xs font-medium font-mono text-muted-foreground">
             ≈ Bs {totalDisponibleBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            {' '}· referencia / reposición actual
           </span>
         </div>
 

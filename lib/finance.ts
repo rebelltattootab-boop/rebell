@@ -49,6 +49,27 @@ export function isActive(s: Sale): boolean {
   return s.status !== 'void'
 }
 
+// Rate actually applied when the sale closed. Legacy sales only carry `rate`.
+export function saleRateUsed(s: Sale): number {
+  if (typeof s.exchangeRateUsed === 'number' && Number.isFinite(s.exchangeRateUsed)) {
+    return s.exchangeRateUsed
+  }
+  return Number(s.rate) || 0
+}
+
+// Frozen Bs amount of a sale. New sales persist totalVesLocked at registration;
+// legacy sales fall back to their stored totalBs (also frozen at sale time),
+// then to totalUsd × rate. Never uses the current BCV rate.
+export function saleVesLocked(s: Sale): number {
+  if (typeof s.totalVesLocked === 'number' && Number.isFinite(s.totalVesLocked)) {
+    return s.totalVesLocked
+  }
+  if (typeof s.totalBs === 'number' && Number.isFinite(s.totalBs)) {
+    return s.totalBs
+  }
+  return (Number(s.totalUsd) || 0) * saleRateUsed(s)
+}
+
 // USD collected so far on a sale (full total for cash sales, amountPaid for credit).
 export function paidUsd(s: Sale): number {
   if (s.credit) return Number(s.amountPaid) || 0
@@ -110,9 +131,10 @@ export function expectedCash(sales: Sale[], start: number, end: number): CashCou
     // Abonos collected within the window (can post-date the sale).
     for (const a of s.abonos ?? []) {
       if (a.at >= start && a.at <= end) {
+        // Abonos in Bs convert at the sale's own frozen rate, never today's.
         const amount =
           a.method && BS_PAYMENT_KEYS.includes(a.method)
-            ? a.amount * s.rate
+            ? a.amount * saleRateUsed(s)
             : a.amount
         addPayment(a.method, amount)
       }
