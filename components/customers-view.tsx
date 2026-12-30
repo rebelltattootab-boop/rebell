@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useCustomers, useProducts, useSales } from '@/hooks/use-collections'
+import { saleVesLocked } from '@/lib/finance'
 import { bs, saleDate, usd } from '@/lib/format'
 import type { Customer, Sale } from '@/lib/types'
 import { CustomerFormModal } from './customer-form-modal'
@@ -346,7 +347,7 @@ function CustomerDetail({
                   {s.items.map((i) => `${i.quantity}x ${i.name}`).join(' · ')}
                 </div>
                 <div className="mt-0.5 text-xs text-muted-foreground">
-                  {bs(s.totalBs)}
+                  {bs(saleVesLocked(s))}
                   {s.rateSource ? ` · ${s.rateSource}` : ''}
                 </div>
               </li>

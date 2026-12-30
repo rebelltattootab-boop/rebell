@@ -1,4 +1,5 @@
 import { landedCost, type Expense, type Product, type Sale } from './types'
+import { saleVesLocked } from './finance'
 
 // ── CSV primitives ────────────────────────────────────────────────────────────
 // Escape a single cell per RFC 4180: wrap in quotes when it contains a comma,
@@ -91,7 +92,7 @@ export function salesCSV(sales: Sale[]): string {
       dateStr(s.createdAt),
       items,
       money(s.totalUsd),
-      money(s.totalBs),
+      money(saleVesLocked(s)),
       paymentSummary(s),
       s.customerName ?? '',
       s.createdBy ?? '',

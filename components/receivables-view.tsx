@@ -64,7 +64,7 @@ export function ReceivablesView({ rate }: { rate: number | null }) {
       ),
       '',
       `*Total pendiente: ${usd(g.totalPending)}*`,
-      rate ? `≈ ${bs(g.totalPending * rate)}` : '',
+      rate ? `≈ ${bs(g.totalPending * rate)} (referencia a tasa actual)` : '',
       '',
       '¡Gracias!',
     ].filter(Boolean)
@@ -104,6 +104,9 @@ export function ReceivablesView({ rate }: { rate: number | null }) {
         {rate && (
           <div className="mt-1 text-base text-muted-foreground tabular-nums">
             {bs(grandTotal * rate)}
+            <span className="ml-1.5 text-xs">
+              referencia / reposición a tasa actual
+            </span>
           </div>
         )}
       </div>

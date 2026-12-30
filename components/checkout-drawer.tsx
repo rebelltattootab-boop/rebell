@@ -111,6 +111,7 @@ export function CheckoutDrawer({
       totalUsd,
       rate,
       rateSource,
+      totalVesLocked: totalBs ?? undefined,
       payments: collectPayments(),
       customerName: customer?.name,
       cashier: activeUser,
